@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSIT304 Transformations Lab</title>
+  <style>
+    :root {
+      --bg-base: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-panel-alt: #162032;
+      --bg-input: #0b1220;
+      --border: #334155;
+      --border-light: #475569;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.16);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.16);
+      --red: #f87171;
+      --green: #4ade80;
+      --blue: #60a5fa;
+      --purple: #c084fc;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-base);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top Header & Nav */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 12px;
+      color: #082f49;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-base);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .convention-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-base);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    .convention-toggle label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .conv-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .conv-btn.active {
+      background: var(--accent-dim);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Main Workspace */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .tab-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 62%) minmax(300px, 38%);
+      gap: 12px;
+      padding: 12px;
+      flex: 1;
+      min-height: calc(100vh - 64px);
+    }
+
+    @media (max-width: 960px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .canvas-wrap {
+        height: 400px !important;
+      }
+    }
+
+    /* Canvas Card */
+    .canvas-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 460px;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel-alt);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 360px;
+      background: #0b1220;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-hud {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 9px;
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text-muted);
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .canvas-legend {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dash-swatch {
+      width: 14px;
+      border-top: 2px dashed #64748b;
+      display: inline-block;
+    }
+
+    /* Playback bar inside canvas card */
+    .playback-bar {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-panel-alt);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .playback-bar input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    /* Right Scrollable Inspector */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 88px);
+      padding-right: 2px;
+    }
+
+    @media (max-width: 960px) {
+      .inspector {
+        max-height: none;
+      }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: var(--bg-base);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent-dim);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-amber {
+      background: var(--amber-dim);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: var(--amber);
+    }
+
+    .btn-sm {
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+
+    .btn-danger:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    select, input[type="number"], input[type="text"], textarea {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 7px;
+      font-size: 12px;
+      font-family: var(--mono);
+      outline: none;
+    }
+
+    select:focus, input[type="number"]:focus, input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="number"] {
+      width: 64px;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .control-section {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      background: var(--bg-panel-alt);
+      margin-bottom: 8px;
+    }
+
+    .control-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 34px 1fr 62px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .slider-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+      background: var(--bg-base);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .sub-tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    /* CSS Bracketed Matrices */
+    .matrix-box {
+      display: inline-flex;
+      align-items: stretch;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #f8fafc;
+      position: relative;
+      padding: 4px 10px;
+      margin: 4px 2px;
+      vertical-align: middle;
+    }
+
+    .matrix-box::before,
+    .matrix-box::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      border: 2px solid var(--accent);
+    }
+
+    .matrix-box::before {
+      left: 0;
+      border-right: none;
+    }
+
+    .matrix-box::after {
+      right: 0;
+      border-left: none;
+    }
+
+    .matrix-box.amber::before,
+    .matrix-box.amber::after {
+      border-color: var(--amber);
+    }
+
+    .matrix-grid {
+      display: grid;
+      gap: 4px 12px;
+      text-align: right;
+    }
+
+    .matrix-grid.m3 {
+      grid-template-columns: repeat(3, minmax(46px, auto));
+    }
+
+    .matrix-grid.m4 {
+      grid-template-columns: repeat(4, minmax(42px, auto));
+      font-size: 11px;
+      gap: 3px 8px;
+    }
+
+    .matrix-eq {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      overflow-x: auto;
+    }
+
+    /* Data Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .data-table th, .data-table td {
+      padding: 5px 7px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .data-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: var(--bg-panel-alt);
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Callouts */
+    .callout {
+      background: var(--accent-dim);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #e0f2fe;
+      margin-top: 8px;
+    }
+
+    .callout.amber {
+      background: var(--amber-dim);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fef3c7;
+    }
+
+    /* Pipeline List (Tab 2) */
+    .pipeline-item {
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      transition: border-color 0.15s ease;
+    }
+
+    .pipeline-item.active-step {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .pipeline-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: var(--mono);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .badge.amber {
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .badge.green {
+      background: rgba(74, 222, 128, 0.16);
+      color: var(--green);
+    }
+
+    /* Practice Tab */
+    .practice-container {
+      padding: 16px;
+      max-width: 1120px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .practice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .problem-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .problem-card.correct {
+      border-color: var(--green);
+    }
+
+    .problem-card.incorrect {
+      border-color: var(--red);
+    }
+
+    .derivation-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+      display: none;
+    }
+
+    .derivation-box.open {
+      display: block;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .ref-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .ref-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .text-muted { color: var(--text-muted); }
+    .text-accent { color: var(--accent); }
+    .text-amber { color: var(--amber); }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .mono { font-family: var(--mono); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">304</div>
+      <div>
+        <div class="brand-title">CSIT304 Transformations Lab</div>
+        <div class="brand-sub">Interactive 2D &amp; 3D Homogeneous Matrix Studio</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="tab-2d">2D Playground</button>
+      <button class="tab-btn" data-tab="tab-order">Order Matters (2D Composite)</button>
+      <button class="tab-btn" data-tab="tab-3d">3D Lab</button>
+      <button class="tab-btn" data-tab="tab-practice">CSIT304 Practice</button>
+    </nav>
+
+    <div class="convention-toggle" title="Switches matrix transpose and multiplication order globally">
+      <label>Convention:</label>
+      <button class="conv-btn active" id="convColBtn">Col: P' = T·P</button>
+      <button class="conv-btn" id="convRowBtn">Row: P' = P·T</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== TAB 1: 2D PLAYGROUND ==================== -->
+    <section id="tab-2d" class="tab-panel active">
+      <div class="split-layout">
+        <div class="canvas-card">
+          <div class="canvas-toolbar">
+            <div class="toolbar-group">
+              <span class="text-muted" style="font-size:11px;font-weight:600;">Shape:</span>
+              <select id="shape2dSelect">
+                <option value="flag">Asymmetric Arrow / Flag</option>
+                <option value="triangle">Triangle (1,1),(4,1),(2,3)</option>
+                <option value="rectangle">Rectangle (0,0),(4,0),(4,2),(0,2)</option>
+                <option value="square">Unit Square (1,1),(3,1),(3,3),(1,3)</option>
+                <option value="point">Single Point (2,3)</option>
+                <option value="custom">Custom Vertices</option>
+              </select>
+              <label class="inline-row" style="margin:0;cursor:pointer;">
+                <input type="checkbox" id="smooth2dToggle" checked />
+                Smooth Anim
+              </label>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn btn-sm" id="zoom2dInBtn">Zoom +</button>
+              <button class="btn btn-sm" id="zoom2dOutBtn">Zoom −</button>
+              <button class="btn btn-sm" id="reset2dViewBtn">Reset View</button>
+              <button class="btn btn-sm btn-danger" id="reset2dTransformsBtn">Reset All</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="canvas2d"></canvas>
+            <div class="canvas-legend">
+              <div class="legend-item"><span class="dash-swatch"></span> Original (Ghost)</div>
+              <div class="legend-item"><span class="dot" style="background:var(--accent)"></span> Transformed Shape</div>
+              <div class="legend-item"><span class="dot" style="background:var(--amber)"></span> Fixed / Pivot / Mirror</div>
+            </div>
+            <div class="canvas-hud" id="hud2d">Drag to pan • Scroll to zoom</div>
+          </div>
+
+          <div class="playback-bar" id="stepAnim2dBar">
+            <button class="btn btn-sm btn-primary" id="stepScaleBtn" title="Animate Translate -> Scale -> Translate back">Animate Fixed Scale</button>
+            <button class="btn btn-sm btn-amber" id="stepRotateBtn" title="Animate Translate -> Rotate -> Translate back">Animate Pivot Rotate</button>
+            <button class="btn btn-sm" id="stepReflectBtn" title="Animate Rotate -> Reflect -> Rotate back">Animate Mirror Reflect</button>
+            <span id="stepAnim2dLabel" class="mono text-muted" style="font-size:11px;margin-left:auto;">Live View</span>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <!-- Custom Vertices Input -->
+          <div class="card hidden" id="custom2dCard">
+            <div class="card-header">
+              <span class="card-title">Custom Vertices (x, y)</span>
+              <button class="btn btn-sm btn-primary" id="applyCustom2dBtn">Apply</button>
+            </div>
+            <textarea id="custom2dInput" rows="3" style="width:100%;" placeholder="1,1&#10;4,1&#10;2,3">1,1
+4,1
+2,3</textarea>
+            <div class="text-muted" style="font-size:11px;margin-top:4px;">One <code>x, y</code> pair per line.</div>
+          </div>
+
+          <!-- Controls -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">2D Transformation Controls</span>
+              <span class="badge" id="activeConvBadge2d">Column Vector</span>
+            </div>
+
+            <!-- 1. Translation -->
+            <div class="control-section">
+              <div class="control-head">
+                <span>1. Translation (t<sub>x</sub>, t<sub>y</sub>)</span>
+                <button class="btn btn-sm" id="resetTrans2dBtn">0</button>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">tx</span>
+                <input type="range" id="tx2d" min="-8" max="8" step="0.1" value="0" />
+                <input type="number" id="tx2dNum" min="-8" max="8" step="0.1" value="0" />
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">ty</span>
+                <input type="range" id="ty2d" min="-8" max="8" step="0.1" value="0" />
+                <input type="number" id="ty2dNum" min="-8" max="8" step="0.1" value="0" />
+              </div>
+            </div>
+
+            <!-- 2. Scaling -->
+            <div class="control-section">
+              <div class="control-head">
+                <span>2. Scaling (s<sub>x</sub>, s<sub>y</sub>)</span>
+                <button class="btn btn-sm" id="resetScale2dBtn">1</button>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">sx</span>
+                <input type="range" id="sx2d" min="-3" max="4" step="0.1" value="1" />
+                <input type="number" id="sx2dNum" min="-3" max="4" step="0.1" value="1" />
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">sy</span>
+                <input type="range" id="sy2d" min="-3" max="4" step="0.1" value="1" />
+                <input type="number" id="sy2dNum" min="-3" max="4" step="0.1" value="1" />
+              </div>
+              <div class="inline-row">
+                <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" id="useScalePivot" />
+                  Scale about fixed point:
+                </label>
+                xf <input type="number" id="xf2d" step="0.5" value="2" style="width:50px" />
+                yf <input type="number" id="yf2d" step="0.5" value="1" style="width:50px" />
+              </div>
+            </div>
+
+            <!-- 3. Rotation -->
+            <div class="control-section">
+              <div class="control-head">
+                <span>3. Rotation (θ, CCW +)</span>
+                <button class="btn btn-sm" id="resetRot2dBtn">0°</button>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">θ°</span>
+                <input type="range" id="rot2d" min="-180" max="180" step="1" value="0" />
+                <input type="number" id="rot2dNum" min="-180" max="180" step="1" value="0" />
+              </div>
+              <div class="inline-row">
+                <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" id="useRotPivot" />
+                  Rotate about pivot:
+                </label>
+                xr <input type="number" id="xr2d" step="0.5" value="1" style="width:50px" />
+                yr <input type="number" id="yr2d" step="0.5" value="1" style="width:50px" />
+              </div>
+            </div>
+
+            <!-- 4. Reflection -->
+            <div class="control-section">
+              <div class="control-head">
+                <span>4. Reflection</span>
+              </div>
+              <select id="reflect2d" style="width:100%;">
+                <option value="none">None</option>
+                <option value="x">Across X-axis (y = 0)</option>
+                <option value="y">Across Y-axis (x = 0)</option>
+                <option value="origin">About Origin (0, 0)</option>
+                <option value="yx">Across line y = x</option>
+                <option value="ynegx">Across line y = -x</option>
+                <option value="arb">Arbitrary line: y = m·x + c</option>
+              </select>
+              <div class="inline-row hidden" id="arbLineRow">
+                m <input type="number" id="lineM" step="0.25" value="1" style="width:54px" />
+                c <input type="number" id="lineC" step="0.5" value="0" style="width:54px" />
+                <span class="text-amber">Translate(-c) → Rotate(-α) → Reflect X → Rotate(+α) → Translate(+c)</span>
+              </div>
+            </div>
+
+            <!-- 5. Shear -->
+            <div class="control-section">
+              <div class="control-head">
+                <span>5. Shear (sh<sub>x</sub>, sh<sub>y</sub>)</span>
+                <button class="btn btn-sm" id="resetShear2dBtn">0</button>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">shx</span>
+                <input type="range" id="shx2d" min="-2" max="2" step="0.1" value="0" />
+                <input type="number" id="shx2dNum" min="-2" max="2" step="0.1" value="0" />
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">shy</span>
+                <input type="range" id="shy2d" min="-2" max="2" step="0.1" value="0" />
+                <input type="number" id="shy2dNum" min="-2" max="2" step="0.1" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Live 3x3 Matrix Inspector -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Live 3×3 Homogeneous Matrix</span>
+              <span class="mono text-muted" style="font-size:11px;">Composite M</span>
+            </div>
+            <div class="matrix-eq" id="matrix2dEq"></div>
+            <div id="matrix2dFormula" class="mono text-muted" style="font-size:11px;margin-top:8px;"></div>
+          </div>
+
+          <!-- Vertex Table -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Vertices: Original → Transformed</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th>Vertex</th><th>Original (x, y)</th><th>Transformed (x', y')</th></tr>
+              </thead>
+              <tbody id="vertex2dTable"></tbody>
+            </table>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ORDER MATTERS ==================== -->
+    <section id="tab-order" class="tab-panel">
+      <div class="split-layout">
+        <div class="canvas-card">
+          <div class="canvas-toolbar">
+            <div class="toolbar-group">
+              <button class="btn btn-sm btn-amber" id="loadClassicDemoBtn">Compare Order A vs Order B</button>
+              <label class="inline-row" style="margin:0;cursor:pointer;">
+                <input type="checkbox" id="compareModeToggle" checked />
+                Show Reverse Order (B)
+              </label>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn btn-sm" id="resetOrderViewBtn">Reset View</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="canvasOrder"></canvas>
+            <div class="canvas-legend">
+              <div class="legend-item"><span class="dash-swatch"></span> Original Shape</div>
+              <div class="legend-item"><span class="dot" style="background:var(--accent)"></span> Order A (Top → Bottom)</div>
+              <div class="legend-item"><span class="dot" style="background:var(--amber)"></span> Order B (Reversed)</div>
+            </div>
+            <div class="canvas-hud">Cyan = Order A • Amber = Reversed Order B</div>
+          </div>
+
+          <div class="playback-bar">
+            <button class="btn btn-sm" id="orderStepBackBtn">⏮</button>
+            <button class="btn btn-sm btn-primary" id="orderPlayBtn">▶ Play</button>
+            <button class="btn btn-sm" id="orderStepFwdBtn">⏭</button>
+            <input type="range" id="orderScrubber" min="0" max="100" value="100" />
+            <span id="orderStageLabel" class="mono text-accent" style="font-size:11px;min-width:110px;text-align:right;">Final</span>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Transformation Pipeline Stack</span>
+              <div style="display:flex;gap:4px;">
+                <select id="addOrderType">
+                  <option value="translate">Translate</option>
+                  <option value="rotate">Rotate</option>
+                  <option value="scale">Scale</option>
+                  <option value="reflect">Reflect</option>
+                  <option value="shear">Shear</option>
+                </select>
+                <button class="btn btn-sm btn-primary" id="addOrderBtn">+ Add</button>
+              </div>
+            </div>
+            <div id="orderPipelineList"></div>
+            <div class="callout amber">
+              <strong>Why A · B ≠ B · A:</strong> Matrix multiplication is <em>non-commutative</em>.
+              In the classic demo, rotating 90° CCW first and then translating (2, 3) yields a different final position than translating (2, 3) first and then rotating 90° CCW around the origin.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Matrix Chain Equation</span>
+            </div>
+            <div class="mono text-accent" id="orderChainFormula" style="font-size:11px;margin-bottom:8px;"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+              <div>
+                <div class="text-accent" style="font-size:11px;font-weight:700;">Order A Result Matrix</div>
+                <div id="orderMatA"></div>
+              </div>
+              <div id="orderMatBWrap">
+                <div class="text-amber" style="font-size:11px;font-weight:700;">Order B (Reversed) Matrix</div>
+                <div id="orderMatB"></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 3D LAB ==================== -->
+    <section id="tab-3d" class="tab-panel">
+      <div class="split-layout">
+        <div class="canvas-card">
+          <div class="canvas-toolbar">
+            <div class="toolbar-group">
+              <select id="shape3dSelect">
+                <option value="lblock">Asymmetric L-Block</option>
+                <option value="cube">Cube (-1..1)</option>
+                <option value="tetra">Tetrahedron</option>
+                <option value="pyramid">Square Pyramid</option>
+                <option value="basis">RGB Basis Frame</option>
+              </select>
+              <button class="btn btn-sm btn-primary" id="proj3dToggleBtn">Perspective</button>
+              <button class="btn btn-sm btn-primary" id="render3dToggleBtn">Solid Shaded</button>
+            </div>
+            <div class="toolbar-group">
+              <label class="inline-row" style="margin:0;cursor:pointer;">
+                <input type="checkbox" id="grid3dToggle" checked />
+                Grid
+              </label>
+              <button class="btn btn-sm" id="reset3dCamBtn">Reset Camera</button>
+              <button class="btn btn-sm btn-danger" id="reset3dTransformsBtn">Reset All</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="canvas3d"></canvas>
+            <div class="canvas-legend">
+              <div class="legend-item"><span class="dot" style="background:var(--red)"></span> X (Right)</div>
+              <div class="legend-item"><span class="dot" style="background:var(--green)"></span> Y (Up)</div>
+              <div class="legend-item"><span class="dot" style="background:var(--blue)"></span> Z (Out/Viewer)</div>
+              <div class="legend-item"><span class="dash-swatch"></span> Original (Ghost)</div>
+            </div>
+            <div class="canvas-hud">Drag to orbit • Scroll to zoom • Right-Handed OpenGL Space</div>
+          </div>
+
+          <div class="playback-bar hidden" id="arbAxisBar">
+            <span class="badge amber" id="arbStepBadge">Step 0/5</span>
+            <input type="range" id="arbStepScrubber" min="0" max="5" step="1" value="5" />
+            <span id="arbStepTitle" class="mono text-accent" style="font-size:11px;min-width:170px;text-align:right;">Final Composite</span>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <div class="sub-tabs">
+            <button class="sub-tab-btn active" id="mode3dStdBtn">Standard 3D Transforms</button>
+            <button class="sub-tab-btn" id="mode3dArbBtn">Arbitrary Axis Rotation (5-Step)</button>
+          </div>
+
+          <!-- Standard 3D Controls -->
+          <div class="card" id="panel3dStd">
+            <div class="card-header">
+              <span class="card-title">3D Transform Controls</span>
+            </div>
+
+            <div class="control-section">
+              <div class="control-head"><span>Translation (t<sub>x</sub>, t<sub>y</sub>, t<sub>z</sub>)</span></div>
+              <div class="slider-row"><span class="slider-label">tx</span><input type="range" id="tx3d" min="-5" max="5" step="0.1" value="0" /><input type="number" id="tx3dNum" step="0.1" value="0" /></div>
+              <div class="slider-row"><span class="slider-label">ty</span><input type="range" id="ty3d" min="-5" max="5" step="0.1" value="0" /><input type="number" id="ty3dNum" step="0.1" value="0" /></div>
+              <div class="slider-row"><span class="slider-label">tz</span><input type="range" id="tz3d" min="-5" max="5" step="0.1" value="0" /><input type="number" id="tz3dNum" step="0.1" value="0" /></div>
+            </div>
+
+            <div class="control-section">
+              <div class="control-head"><span>Scaling (s<sub>x</sub>, s<sub>y</sub>, s<sub>z</sub>)</span></div>
+              <div class="slider-row"><span class="slider-label">sx</span><input type="range" id="sx3d" min="-2" max="3" step="0.1" value="1" /><input type="number" id="sx3dNum" step="0.1" value="1" /></div>
+              <div class="slider-row"><span class="slider-label">sy</span><input type="range" id="sy3d" min="-2" max="3" step="0.1" value="1" /><input type="number" id="sy3dNum" step="0.1" value="1" /></div>
+              <div class="slider-row"><span class="slider-label">sz</span><input type="range" id="sz3d" min="-2" max="3" step="0.1" value="1" /><input type="number" id="sz3dNum" step="0.1" value="1" /></div>
+              <div class="inline-row">
+                <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="use3dFixedScale" /> Fixed pt:</label>
+                <input type="number" id="xf3d" value="1" step="0.5" style="width:46px" />
+                <input type="number" id="yf3d" value="1" step="0.5" style="width:46px" />
+                <input type="number" id="zf3d" value="0" step="0.5" style="width:46px" />
+              </div>
+            </div>
+
+            <div class="control-section">
+              <div class="control-head">
+                <span>Rotation (Euler Angles)</span>
+                <select id="rotOrder3d">
+                  <option value="XYZ">Order: XYZ</option>
+                  <option value="ZYX">Order: ZYX</option>
+                  <option value="YXZ">Order: YXZ</option>
+                </select>
+              </div>
+              <div class="slider-row"><span class="slider-label" style="color:var(--red)">Rx°</span><input type="range" id="rx3d" min="-180" max="180" step="1" value="0" /><input type="number" id="rx3dNum" step="1" value="0" /></div>
+              <div class="slider-row"><span class="slider-label" style="color:var(--green)">Ry°</span><input type="range" id="ry3d" min="-180" max="180" step="1" value="0" /><input type="number" id="ry3dNum" step="1" value="0" /></div>
+              <div class="slider-row"><span class="slider-label" style="color:var(--blue)">Rz°</span><input type="range" id="rz3d" min="-180" max="180" step="1" value="0" /><input type="number" id="rz3dNum" step="1" value="0" /></div>
+            </div>
+
+            <div class="control-section">
+              <div class="control-head"><span>Reflection Plane</span></div>
+              <select id="reflect3d" style="width:100%;">
+                <option value="none">None</option>
+                <option value="xy">XY Plane (z = 0)</option>
+                <option value="xz">XZ Plane (y = 0)</option>
+                <option value="yz">YZ Plane (x = 0)</option>
+              </select>
+            </div>
+
+            <div class="control-section">
+              <div class="control-head"><span>3D Shear</span></div>
+              <div class="inline-row" style="margin-top:0;">
+                sxy <input type="number" id="sxy3d" step="0.1" value="0" style="width:48px" />
+                sxz <input type="number" id="sxz3d" step="0.1" value="0" style="width:48px" />
+                syx <input type="number" id="syx3d" step="0.1" value="0" style="width:48px" />
+                syz <input type="number" id="syz3d" step="0.1" value="0" style="width:48px" />
+                szx <input type="number" id="szx3d" step="0.1" value="0" style="width:48px" />
+                szy <input type="number" id="szy3d" step="0.1" value="0" style="width:48px" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Arbitrary Axis 5-Step Controls -->
+          <div class="card hidden" id="panel3dArb">
+            <div class="card-header">
+              <span class="card-title">Arbitrary Axis Rotation (5-Step)</span>
+            </div>
+            <div class="control-section">
+              <div class="control-head"><span>Point P<sub>1</sub> (Axis Base)</span></div>
+              <div class="inline-row" style="margin-top:0;">
+                x1 <input type="number" id="p1x" step="0.5" value="1" style="width:52px" />
+                y1 <input type="number" id="p1y" step="0.5" value="0" style="width:52px" />
+                z1 <input type="number" id="p1z" step="0.5" value="0" style="width:52px" />
+              </div>
+            </div>
+            <div class="control-section">
+              <div class="control-head"><span>Point P<sub>2</sub> (Axis Tip)</span></div>
+              <div class="inline-row" style="margin-top:0;">
+                x2 <input type="number" id="p2x" step="0.5" value="2" style="width:52px" />
+                y2 <input type="number" id="p2y" step="0.5" value="2" style="width:52px" />
+                z2 <input type="number" id="p2z" step="0.5" value="2" style="width:52px" />
+              </div>
+            </div>
+            <div class="control-section">
+              <div class="control-head"><span>Rotation Angle θ (CCW looking down -u)</span></div>
+              <div class="slider-row">
+                <span class="slider-label">θ°</span>
+                <input type="range" id="arbTheta" min="-180" max="180" step="1" value="90" />
+                <input type="number" id="arbThetaNum" step="1" value="90" />
+              </div>
+            </div>
+            <div class="callout" id="arbMathInfo" style="font-family:var(--mono);font-size:11px;"></div>
+          </div>
+
+          <!-- 4x4 Matrix Inspector -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Live 4×4 Matrix Inspector</span>
+              <span class="mono text-muted" style="font-size:11px;" id="mat3dLabel">Composite M</span>
+            </div>
+            <div class="matrix-eq" style="justify-content:center;" id="matrix3dBox"></div>
+          </div>
+
+          <!-- 3D Vertex Table -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">3D Vertices: Original → Transformed</span>
+            </div>
+            <div style="max-height:190px;overflow-y:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>#</th><th>Original</th><th>Transformed</th></tr>
+                </thead>
+                <tbody id="vertex3dTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PRACTICE PROBLEMS ==================== -->
+    <section id="tab-practice" class="tab-panel">
+      <div class="practice-container">
+        <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <h2 style="font-size:16px;font-weight:700;">CSIT304 Practice Problems</h2>
+            <p class="text-muted" style="font-size:12px;">All answers are dynamically calculated from the live 3×3 and 4×4 matrix engine. Tolerance: ±0.05.</p>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-sm btn-primary filter-btn active" data-filter="all">All</button>
+            <button class="btn btn-sm filter-btn" data-filter="2d">2D Only</button>
+            <button class="btn btn-sm filter-btn" data-filter="3d">3D Only</button>
+          </div>
+        </div>
+
+        <div class="practice-grid" id="practiceGrid"></div>
+
+        <!-- Quick Formula Reference Card -->
+        <div class="card" style="margin-top:16px;">
+          <div class="card-header">
+            <span class="card-title">Quick Formula Reference (Column Convention: P' = T · P)</span>
+          </div>
+          <div class="ref-grid" id="formulaRefGrid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    //  CSIT304 TRANSFORMATIONS LAB — PURE VANILLA JS MATH & CANVAS ENGINE
+    // =========================================================================
+
+    const DEG2RAD = Math.PI / 180;
+    const RAD2DEG = 180 / Math.PI;
+    const fmt = (n) => {
+      const v = Math.abs(n) < 1e-6 ? 0 : n;
+      return Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/\.?0+$/, '');
+    };
+    const fmtFix = (n) => (Math.abs(n) < 1e-6 ? 0 : n).toFixed(2);
+
+    // Global convention: 'col' (P' = T * P) or 'row' (P' = P * T)
+    let globalConv = 'col';
+
+    // ---------------- 3x3 Homogeneous Matrix Helpers (2D) --------------------
+    const m3 = {
+      id: () => [
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1]
+      ],
+      mul: (A, B) => {
+        const R = [[0,0,0],[0,0,0],[0,0,0]];
+        for (let i = 0; i < 3; i++) {
+          for (let j = 0; j < 3; j++) {
+            R[i][j] = A[i][0]*B[0][j] + A[i][1]*B[1][j] + A[i][2]*B[2][j];
+          }
+        }
+        return R;
+      },
+      transpose: (M) => [
+        [M[0][0], M[1][0], M[2][0]],
+        [M[0][1], M[1][1], M[2][1]],
+        [M[0][2], M[1][2], M[2][2]]
+      ],
+      apply: (M, p) => {
+        const x = M[0][0]*p[0] + M[0][1]*p[1] + M[0][2];
+        const y = M[1][0]*p[0] + M[1][1]*p[1] + M[1][2];
+        return [x, y];
+      },
+      translate: (tx, ty) => [
+        [1, 0, tx],
+        [0, 1, ty],
+        [0, 0, 1]
+      ],
+      scale: (sx, sy) => [
+        [sx, 0, 0],
+        [0, sy, 0],
+        [0, 0, 1]
+      ],
+      rotate: (deg) => {
+        const r = deg * DEG2RAD, c = Math.cos(r), s = Math.sin(r);
+        return [
+          [c, -s, 0],
+          [s, c, 0],
+          [0, 0, 1]
+        ];
+      },
+      shear: (shx, shy) => [
+        [1, shx, 0],
+        [shy, 1, 0],
+        [0, 0, 1]
+      ],
+      reflect: (type, m = 1, c = 0) => {
+        if (type === 'x') return [[1,0,0],[0,-1,0],[0,0,1]];
+        if (type === 'y') return [[-1,0,0],[0,1,0],[0,0,1]];
+        if (type === 'origin') return [[-1,0,0],[0,-1,0],[0,0,1]];
+        if (type === 'yx') return [[0,1,0],[1,0,0],[0,0,1]];
+        if (type === 'ynegx') return [[0,-1,0],[-1,0,0],[0,0,1]];
+        if (type === 'arb') {
+          const alpha = Math.atan(m) * RAD2DEG;
+          const T1 = m3.translate(0, -c);
+          const R1 = m3.rotate(-alpha);
+          const RefX = [[1,0,0],[0,-1,0],[0,0,1]];
+          const R2 = m3.rotate(alpha);
+          const T2 = m3.translate(0, c);
+          return m3.mul(T2, m3.mul(R2, m3.mul(RefX, m3.mul(R1, T1))));
+        }
+        return m3.id();
+      }
+    };
+
+    // ---------------- 4x4 Homogeneous Matrix Helpers (3D) --------------------
+    const m4 = {
+      id: () => [
+        [1,0,0,0],
+        [0,1,0,0],
+        [0,0,1,0],
+        [0,0,0,1]
+      ],
+      mul: (A, B) => {
+        const R = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+        for (let i = 0; i < 4; i++) {
+          for (let j = 0; j < 4; j++) {
+            let s = 0;
+            for (let k = 0; k < 4; k++) s += A[i][k] * B[k][j];
+            R[i][j] = s;
+          }
+        }
+        return R;
+      },
+      transpose: (M) => [
+        [M[0][0], M[1][0], M[2][0], M[3][0]],
+        [M[0][1], M[1][1], M[2][1], M[3][1]],
+        [M[0][2], M[1][2], M[2][2], M[3][2]],
+        [M[0][3], M[1][3], M[2][3], M[3][3]]
+      ],
+      apply: (M, p) => {
+        const x = M[0][0]*p[0] + M[0][1]*p[1] + M[0][2]*p[2] + M[0][3];
+        const y = M[1][0]*p[0] + M[1][1]*p[1] + M[1][2]*p[2] + M[1][3];
+        const z = M[2][0]*p[0] + M[2][1]*p[1] + M[2][2]*p[2] + M[2][3];
+        const w = M[3][0]*p[0] + M[3][1]*p[1] + M[3][2]*p[2] + M[3][3];
+        if (Math.abs(w) > 1e-6 && w !== 1) return [x/w, y/w, z/w];
+        return [x, y, z];
+      },
+      translate: (tx, ty, tz) => [
+        [1,0,0,tx],
+        [0,1,0,ty],
+        [0,0,1,tz],
+        [0,0,0,1]
+      ],
+      scale: (sx, sy, sz) => [
+        [sx,0,0,0],
+        [0,sy,0,0],
+        [0,0,sz,0],
+        [0,0,0,1]
+      ],
+      rotX: (deg) => {
+        const r = deg * DEG2RAD, c = Math.cos(r), s = Math.sin(r);
+        return [
+          [1,0,0,0],
+          [0,c,-s,0],
+          [0,s,c,0],
+          [0,0,0,1]
+        ];
+      },
+      rotY: (deg) => {
+        const r = deg * DEG2RAD, c = Math.cos(r), s = Math.sin(r);
+        return [
+          [c,0,s,0],
+          [0,1,0,0],
+          [-s,0,c,0],
+          [0,0,0,1]
+        ];
+      },
+      rotZ: (deg) => {
+        const r = deg * DEG2RAD, c = Math.cos(r), s = Math.sin(r);
+        return [
+          [c,-s,0,0],
+          [s,c,0,0],
+          [0,0,1,0],
+          [0,0,0,1]
+        ];
+      },
+      reflect: (plane) => {
+        if (plane === 'xy') return [[1,0,0,0],[0,1,0,0],[0,0,-1,0],[0,0,0,1]];
+        if (plane === 'xz') return [[1,0,0,0],[0,-1,0,0],[0,0,1,0],[0,0,0,1]];
+        if (plane === 'yz') return [[-1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+        return m4.id();
+      },
+      shear: (sxy, sxz, syx, syz, szx, szy) => [
+        [1, sxy, sxz, 0],
+        [syx, 1, syz, 0],
+        [szx, szy, 1, 0],
+        [0, 0, 0, 1]
+      ]
+    };
+
+    // Matrix HTML Renderer
+    function renderMatrixHTML(M, size = 3, extraClass = '') {
+      const displayM = globalConv === 'row' ? (size === 3 ? m3.transpose(M) : m4.transpose(M)) : M;
+      let html = `<div class="matrix-box ${extraClass}"><div class="matrix-grid m${size}">`;
+      for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size; j++) {
+          html += `<span>${fmtFix(displayM[i][j])}</span>`;
+        }
+      }
+      html += `</div></div>`;
+      return html;
+    }
+
+    function renderMatrixHTMLRaw(M, size = 3, extraClass = '') {
+      let html = `<div class="matrix-box ${extraClass}"><div class="matrix-grid m${size}">`;
+      for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size; j++) {
+          html += `<span>${M[i][j]}</span>`;
+        }
+      }
+      html += `</div></div>`;
+      return html;
+    }
+
+    // HiDPI Canvas Sizing Utility
+    function fitCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(100, Math.floor(rect.width));
+      const h = Math.max(100, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // ---------------- Presets (2D) ----------------
+    const SHAPES_2D = {
+      flag: [[0,0], [0,3], [2.2,3], [1.4,2.2], [2.2,1.5], [0,1.5]],
+      triangle: [[1,1], [4,1], [2,3]],
+      rectangle: [[0,0], [4,0], [4,2], [0,2]],
+      square: [[1,1], [3,1], [3,3], [1,3]],
+      point: [[2,3]]
+    };
+
+    // ---------------- Presets (3D) ----------------
+    const SHAPES_3D = {
+      lblock: {
+        verts: [
+          [0,0,0],[2,0,0],[2,1,0],[1,1,0],[1,2.5,0],[0,2.5,0],
+          [0,0,1],[2,0,1],[2,1,1],[1,1,1],[1,2.5,1],[0,2.5,1]
+        ],
+        faces: [
+          [0,1,2,3,4,5], // back
+          [11,10,9,8,7,6], // front
+          [0,6,7,1], // bottom
+          [5,4,10,11], // top small
+          [3,2,8,9], // step top
+          [1,7,8,2], // right bottom
+          [4,3,9,10], // right top
+          [0,5,11,6] // left
+        ],
+        colors: ['#38bdf8','#0ea5e9','#7dd3fc','#fbbf24','#f59e0b','#0284c7','#38bdf8','#60a5fa']
+      },
+      cube: {
+        verts: [
+          [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+          [-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]
+        ],
+        faces: [
+          [0,3,2,1],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,4,7,3]
+        ],
+        colors: ['#38bdf8','#0ea5e9','#7dd3fc','#fbbf24','#60a5fa','#22d3ee']
+      },
+      tetra: {
+        verts: [[1,1,1],[1,-1,1],[-1,-1,1],[-1,1,-1]],
+        faces: [[0,1,2],[0,2,3],[0,3,1],[1,3,2]],
+        colors: ['#38bdf8','#fbbf24','#4ade80','#f87171']
+      },
+      pyramid: {
+        verts: [[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1],[0,2.2,0]],
+        faces: [[0,3,2,1],[0,1,4],[1,2,4],[2,3,4],[3,0,4]],
+        colors: ['#475569','#38bdf8','#0ea5e9','#fbbf24','#60a5fa']
+      },
+      basis: {
+        verts: [[0,0,0],[2,0,0],[0,2,0],[0,0,2]],
+        faces: [],
+        edges: [[0,1,'#f87171'],[0,2,'#4ade80'],[0,3,'#60a5fa']]
+      }
+    };
+
+    // =========================================================================
+    //  TAB NAVIGATION & GLOBAL CONVENTION TOGGLE
+    // =========================================================================
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    let activeTab = 'tab-2d';
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === tabId));
+      requestAnimationFrame(() => {
+        if (tabId === 'tab-2d') draw2D();
+        if (tabId === 'tab-order') drawOrder();
+        if (tabId === 'tab-3d') draw3D();
+      });
+    }
+
+    tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    document.getElementById('convColBtn').addEventListener('click', () => setConvention('col'));
+    document.getElementById('convRowBtn').addEventListener('click', () => setConvention('row'));
+
+    function setConvention(c) {
+      globalConv = c;
+      document.getElementById('convColBtn').classList.toggle('active', c === 'col');
+      document.getElementById('convRowBtn').classList.toggle('active', c === 'row');
+      document.getElementById('activeConvBadge2d').textContent = c === 'col' ? 'Column Vector' : 'Row Vector';
+      update2DInspector();
+      updateOrderUI();
+      update3DInspector();
+    }
+
+    // =========================================================================
+    //  TAB 1: 2D PLAYGROUND
+    // =========================================================================
+    const canvas2d = document.getElementById('canvas2d');
+    const cam2d = { ox: 0, oy: 0, scale: 42 };
+    let custom2dVerts = [[1,1],[4,1],[2,3]];
+    let isDragging2d = false, dragStart2d = {x:0, y:0};
+    let anim2dState = { active: false, label: 'Live View', overrideMat: null };
+
+    function get2DVerts() {
+      const sel = document.getElementById('shape2dSelect').value;
+      return sel === 'custom' ? custom2dVerts : SHAPES_2D[sel];
+    }
+
+    function get2DParams() {
+      return {
+        tx: parseFloat(document.getElementById('tx2d').value) || 0,
+        ty: parseFloat(document.getElementById('ty2d').value) || 0,
+        sx: parseFloat(document.getElementById('sx2d').value) || 0,
+        sy: parseFloat(document.getElementById('sy2d').value) || 0,
+        useScalePivot: document.getElementById('useScalePivot').checked,
+        xf: parseFloat(document.getElementById('xf2d').value) || 0,
+        yf: parseFloat(document.getElementById('yf2d').value) || 0,
+        rot: parseFloat(document.getElementById('rot2d').value) || 0,
+        useRotPivot: document.getElementById('useRotPivot').checked,
+        xr: parseFloat(document.getElementById('xr2d').value) || 0,
+        yr: parseFloat(document.getElementById('yr2d').value) || 0,
+        reflect: document.getElementById('reflect2d').value,
+        lineM: parseFloat(document.getElementById('lineM').value) || 0,
+        lineC: parseFloat(document.getElementById('lineC').value) || 0,
+        shx: parseFloat(document.getElementById('shx2d').value) || 0,
+        shy: parseFloat(document.getElementById('shy2d').value) || 0
+      };
+    }
+
+    function compute2DMatrix(p) {
+      let S = m3.scale(p.sx, p.sy);
+      if (p.useScalePivot) {
+        S = m3.mul(m3.translate(p.xf, p.yf), m3.mul(S, m3.translate(-p.xf, -p.yf)));
+      }
+      let R = m3.rotate(p.rot);
+      if (p.useRotPivot) {
+        R = m3.mul(m3.translate(p.xr, p.yr), m3.mul(R, m3.translate(-p.xr, -p.yr)));
+      }
+      const Ref = m3.reflect(p.reflect, p.lineM, p.lineC);
+      const Sh = m3.shear(p.shx, p.shy);
+      const T = m3.translate(p.tx, p.ty);
+      // Order: Scale -> Shear -> Reflect -> Rotate -> Translate
+      return m3.mul(T, m3.mul(R, m3.mul(Ref, m3.mul(Sh, S))));
+    }
+
+    function draw2DGrid(ctx, w, h, cam) {
+      ctx.fillStyle = '#0b1220';
+      ctx.fillRect(0, 0, w, h);
+      const cx = w / 2 + cam.ox;
+      const cy = h / 2 + cam.oy;
+      const s = cam.scale;
+
+      // Grid lines
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.5)';
+      const minX = Math.floor(-cx / s) - 1;
+      const maxX = Math.ceil((w - cx) / s) + 1;
+      const minY = Math.floor((cy - h) / s) - 1;
+      const maxY = Math.ceil(cy / s) + 1;
+
+      ctx.beginPath();
+      for (let x = minX; x <= maxX; x++) {
+        const px = cx + x * s;
+        ctx.moveTo(px, 0); ctx.lineTo(px, h);
+      }
+      for (let y = minY; y <= maxY; y++) {
+        const py = cy - y * s;
+        ctx.moveTo(0, py); ctx.lineTo(w, py);
+      }
+      ctx.stroke();
+
+      // Axes
+      ctx.lineWidth = 2;
+      // X axis red
+      ctx.strokeStyle = '#f87171';
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+      // Y axis green
+      ctx.strokeStyle = '#4ade80';
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+      // Tick labels
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px monospace';
+      ctx.textAlign = 'center';
+      for (let x = minX; x <= maxX; x++) {
+        if (x === 0) continue;
+        ctx.fillText(x, cx + x * s, cy + 12);
+      }
+      ctx.textAlign = 'right';
+      for (let y = minY; y <= maxY; y++) {
+        if (y === 0) continue;
+        ctx.fillText(y, cx - 5, cy - y * s + 3);
+      }
+
+      // Origin marker
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+      return { cx, cy, s };
+    }
+
+    function draw2DShape(ctx, verts, cx, cy, s, stroke, fill, dashed = false, labelPrefix = '') {
+      if (!verts.length) return;
+      ctx.save();
+      ctx.strokeStyle = stroke;
+      ctx.fillStyle = fill;
+      ctx.lineWidth = dashed ? 1.5 : 2.5;
+      if (dashed) ctx.setLineDash([6, 4]);
+
+      if (verts.length > 1) {
+        ctx.beginPath();
+        verts.forEach((v, i) => {
+          const px = cx + v[0] * s;
+          const py = cy - v[1] * s;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        if (fill) ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.setLineDash([]);
+      ctx.font = '11px monospace';
+      ctx.textAlign = 'left';
+      verts.forEach((v, i) => {
+        const px = cx + v[0] * s;
+        const py = cy - v[1] * s;
+        ctx.fillStyle = stroke;
+        ctx.beginPath(); ctx.arc(px, py, dashed ? 3 : 4.5, 0, Math.PI * 2); ctx.fill();
+        if (labelPrefix) {
+          ctx.fillStyle = stroke;
+          ctx.fillText(`${labelPrefix}${i+1}(${fmt(v[0])},${fmt(v[1])})`, px + 6, py - 6);
+        }
+      });
+      ctx.restore();
+    }
+
+    function draw2D() {
+      const { ctx, w, h } = fitCanvas(canvas2d);
+      const { cx, cy, s } = draw2DGrid(ctx, w, h, cam2d);
+      const p = get2DParams();
+      const verts = get2DVerts();
+      const M = anim2dState.overrideMat || compute2DMatrix(p);
+      const transVerts = verts.map(v => m3.apply(M, v));
+
+      // Mirror line overlay
+      if (p.reflect !== 'none' && p.reflect !== 'origin') {
+        ctx.save();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        if (p.reflect === 'x') { ctx.moveTo(0, cy); ctx.lineTo(w, cy); }
+        else if (p.reflect === 'y') { ctx.moveTo(cx, 0); ctx.lineTo(cx, h); }
+        else if (p.reflect === 'yx') {
+          ctx.moveTo(cx - 20*s, cy + 20*s); ctx.lineTo(cx + 20*s, cy - 20*s);
+        } else if (p.reflect === 'ynegx') {
+          ctx.moveTo(cx - 20*s, cy - 20*s); ctx.lineTo(cx + 20*s, cy + 20*s);
+        } else if (p.reflect === 'arb') {
+          const x1 = -20, x2 = 20;
+          const y1 = p.lineM * x1 + p.lineC, y2 = p.lineM * x2 + p.lineC;
+          ctx.moveTo(cx + x1*s, cy - y1*s); ctx.lineTo(cx + x2*s, cy - y2*s);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw ghost & transformed shapes
+      draw2DShape(ctx, verts, cx, cy, s, '#64748b', 'rgba(100,116,139,0.08)', true, 'P');
+      draw2DShape(ctx, transVerts, cx, cy, s, '#38bdf8', 'rgba(56,189,248,0.18)', false, "P'");
+
+      // Draw pivot/fixed markers
+      if (p.useScalePivot) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(cx + p.xf*s, cy - p.yf*s, 5, 0, Math.PI*2); ctx.fill();
+        ctx.fillText(`F(${p.xf},${p.yf})`, cx + p.xf*s + 7, cy - p.yf*s + 4);
+      }
+      if (p.useRotPivot) {
+        ctx.fillStyle = '#c084fc';
+        ctx.beginPath(); ctx.arc(cx + p.xr*s, cy - p.yr*s, 5, 0, Math.PI*2); ctx.fill();
+        ctx.fillText(`R(${p.xr},${p.yr})`, cx + p.xr*s + 7, cy - p.yr*s + 4);
+      }
+
+      update2DInspector(M, verts, transVerts);
+    }
+
+    function update2DInspector(M, verts, transVerts) {
+      const p = get2DParams();
+      M = M || anim2dState.overrideMat || compute2DMatrix(p);
+      verts = verts || get2DVerts();
+      transVerts = transVerts || verts.map(v => m3.apply(M, v));
+
+      const eqEl = document.getElementById('matrix2dEq');
+      if (globalConv === 'col') {
+        eqEl.innerHTML = `<span>P' =</span> ${renderMatrixHTML(M, 3)} <span>· [x, y, 1]<sup>T</sup></span>`;
+        document.getElementById('matrix2dFormula').textContent = 'M = T · R · Ref · Sh · S (applied right-to-left to column vector P)';
+      } else {
+        eqEl.innerHTML = `<span>[x', y', 1] = [x, y, 1] ·</span> ${renderMatrixHTML(M, 3)}`;
+        document.getElementById('matrix2dFormula').textContent = 'Mᵀ = Sᵀ · Shᵀ · Refᵀ · Rᵀ · Tᵀ (applied left-to-right to row vector P)';
+      }
+
+      const tbody = document.getElementById('vertex2dTable');
+      tbody.innerHTML = verts.map((v, i) => `
+        <tr>
+          <td class="text-muted">P${i+1}</td>
+          <td>(${fmt(v[0])}, ${fmt(v[1])})</td>
+          <td class="text-accent">(${fmtFix(transVerts[i][0])}, ${fmtFix(transVerts[i][1])})</td>
+        </tr>
+      `).join('');
+    }
+
+    // Bind paired slider + number inputs
+    function bindPair(sliderId, numId, onChange) {
+      const sl = document.getElementById(sliderId);
+      const num = document.getElementById(numId);
+      sl.addEventListener('input', () => { num.value = sl.value; onChange(); });
+      num.addEventListener('input', () => { sl.value = num.value; onChange(); });
+    }
+
+    ['tx2d','ty2d','sx2d','sy2d','rot2d','shx2d','shy2d'].forEach(id => {
+      bindPair(id, id + 'Num', () => { anim2dState.overrideMat = null; draw2D(); });
+    });
+    ['useScalePivot','xf2d','yf2d','useRotPivot','xr2d','yr2d','reflect2d','lineM','lineC'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        document.getElementById('arbLineRow').classList.toggle('hidden', document.getElementById('reflect2d').value !== 'arb');
+        anim2dState.overrideMat = null;
+        draw2D();
+      });
+    });
+
+    document.getElementById('shape2dSelect').addEventListener('change', (e) => {
+      document.getElementById('custom2dCard').classList.toggle('hidden', e.target.value !== 'custom');
+      draw2D();
+    });
+    document.getElementById('applyCustom2dBtn').addEventListener('click', () => {
+      const lines = document.getElementById('custom2dInput').value.split('\n');
+      const parsed = [];
+      lines.forEach(l => {
+        const parts = l.split(',').map(s => parseFloat(s.trim()));
+        if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) parsed.push([parts[0], parts[1]]);
+      });
+      if (parsed.length) { custom2dVerts = parsed; draw2D(); }
+    });
+
+    document.getElementById('resetTrans2dBtn').addEventListener('click', () => {
+      ['tx2d','ty2d'].forEach(id => { document.getElementById(id).value = 0; document.getElementById(id+'Num').value = 0; });
+      draw2D();
+    });
+    document.getElementById('resetScale2dBtn').addEventListener('click', () => {
+      ['sx2d','sy2d'].forEach(id => { document.getElementById(id).value = 1; document.getElementById(id+'Num').value = 1; });
+      draw2D();
+    });
+    document.getElementById('resetRot2dBtn').addEventListener('click', () => {
+      document.getElementById('rot2d').value = 0; document.getElementById('rot2dNum').value = 0;
+      draw2D();
+    });
+    document.getElementById('resetShear2dBtn').addEventListener('click', () => {
+      ['shx2d','shy2d'].forEach(id => { document.getElementById(id).value = 0; document.getElementById(id+'Num').value = 0; });
+      draw2D();
+    });
+    document.getElementById('reset2dTransformsBtn').addEventListener('click', () => {
+      ['tx2d','ty2d','rot2d','shx2d','shy2d'].forEach(id => { document.getElementById(id).value = 0; document.getElementById(id+'Num').value = 0; });
+      ['sx2d','sy2d'].forEach(id => { document.getElementById(id).value = 1; document.getElementById(id+'Num').value = 1; });
+      document.getElementById('reflect2d').value = 'none';
+      document.getElementById('useScalePivot').checked = false;
+      document.getElementById('useRotPivot').checked = false;
+      document.getElementById('arbLineRow').classList.add('hidden');
+      anim2dState.overrideMat = null;
+      document.getElementById('stepAnim2dLabel').textContent = 'Live View';
+      draw2D();
+    });
+
+    // 2D Pan/Zoom
+    canvas2d.addEventListener('pointerdown', (e) => { isDragging2d = true; dragStart2d = {x: e.clientX - cam2d.ox, y: e.clientY - cam2d.oy}; });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging2d) return;
+      cam2d.ox = e.clientX - dragStart2d.x; cam2d.oy = e.clientY - dragStart2d.y; draw2D();
+    });
+    window.addEventListener('pointerup', () => isDragging2d = false);
+    canvas2d.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cam2d.scale = Math.max(12, Math.min(120, cam2d.scale * (e.deltaY < 0 ? 1.12 : 0.89)));
+      draw2D();
+    }, { passive: false });
+    document.getElementById('zoom2dInBtn').addEventListener('click', () => { cam2d.scale = Math.min(120, cam2d.scale * 1.2); draw2D(); });
+    document.getElementById('zoom2dOutBtn').addEventListener('click', () => { cam2d.scale = Math.max(12, cam2d.scale / 1.2); draw2D(); });
+    document.getElementById('reset2dViewBtn').addEventListener('click', () => { cam2d.ox = 0; cam2d.oy = 0; cam2d.scale = 42; draw2D(); });
+
+    // 3-Step Animators (Fixed Scale / Pivot Rotate / Arbitrary Reflect)
+    function playStepSequence(steps) {
+      let i = 0;
+      const lbl = document.getElementById('stepAnim2dLabel');
+      function next() {
+        if (i >= steps.length) {
+          anim2dState.overrideMat = null;
+          lbl.textContent = 'Live View';
+          draw2D();
+          return;
+        }
+        anim2dState.overrideMat = steps[i].mat;
+        lbl.textContent = steps[i].label;
+        draw2D();
+        i++;
+        setTimeout(next, 1100);
+      }
+      next();
+    }
+
+    document.getElementById('stepScaleBtn').addEventListener('click', () => {
+      const p = get2DParams();
+      const T1 = m3.translate(-p.xf, -p.yf);
+      const S = m3.scale(p.sx === 1 ? 2 : p.sx, p.sy === 1 ? 1.5 : p.sy);
+      const T2 = m3.translate(p.xf, p.yf);
+      playStepSequence([
+        { label: `Step 1: Translate (-${p.xf}, -${p.yf}) to Origin`, mat: T1 },
+        { label: 'Step 2: Scale at Origin', mat: m3.mul(S, T1) },
+        { label: `Step 3: Translate back (+${p.xf}, +${p.yf})`, mat: m3.mul(T2, m3.mul(S, T1)) }
+      ]);
+    });
+
+    document.getElementById('stepRotateBtn').addEventListener('click', () => {
+      const p = get2DParams();
+      const ang = p.rot === 0 ? 45 : p.rot;
+      const T1 = m3.translate(-p.xr, -p.yr);
+      const R = m3.rotate(ang);
+      const T2 = m3.translate(p.xr, p.yr);
+      playStepSequence([
+        { label: `Step 1: Translate (-${p.xr}, -${p.yr}) to Origin`, mat: T1 },
+        { label: `Step 2: Rotate ${ang}° CCW`, mat: m3.mul(R, T1) },
+        { label: `Step 3: Translate back (+${p.xr}, +${p.yr})`, mat: m3.mul(T2, m3.mul(R, T1)) }
+      ]);
+    });
+
+    document.getElementById('stepReflectBtn').addEventListener('click', () => {
+      const p = get2DParams();
+      const m = p.reflect === 'arb' ? p.lineM : 1;
+      const c = p.reflect === 'arb' ? p.lineC : 0;
+      const alpha = Math.atan(m) * RAD2DEG;
+      const T1 = m3.translate(0, -c);
+      const R1 = m3.rotate(-alpha);
+      const Rx = m3.reflect('x');
+      const R2 = m3.rotate(alpha);
+      const T2 = m3.translate(0, c);
+      const s1 = T1, s2 = m3.mul(R1, s1), s3 = m3.mul(Rx, s2), s4 = m3.mul(R2, s3), s5 = m3.mul(T2, s4);
+      playStepSequence([
+        { label: `1: Translate (0, -${c})`, mat: s1 },
+        { label: `2: Rotate (${fmt(-alpha)}°)`, mat: s2 },
+        { label: '3: Reflect across X-axis', mat: s3 },
+        { label: `4: Rotate back (+${fmt(alpha)}°)`, mat: s4 },
+        { label: `5: Translate back (0, +${c})`, mat: s5 }
+      ]);
+    });
+
+    // =========================================================================
+    //  TAB 2: ORDER MATTERS (2D COMPOSITE)
+    // =========================================================================
+    const canvasOrder = document.getElementById('canvasOrder');
+    const camOrder = { ox: 0, oy: 0, scale: 38 };
+    let pipeline = [
+      { type: 'rotate', deg: 90 },
+      { type: 'translate', tx: 2, ty: 3 }
+    ];
+    let orderProgress = 1; // 0..1
+    let orderPlaying = false;
+    let orderAnimId = null;
+
+    function itemToMatrix(item) {
+      if (item.type === 'translate') return m3.translate(item.tx || 0, item.ty || 0);
+      if (item.type === 'rotate') return m3.rotate(item.deg || 0);
+      if (item.type === 'scale') return m3.scale(item.sx ?? 1, item.sy ?? 1);
+      if (item.type === 'reflect') return m3.reflect(item.axis || 'x');
+      if (item.type === 'shear') return m3.shear(item.shx || 0, item.shy || 0);
+      return m3.id();
+    }
+
+    function itemLabel(item) {
+      if (item.type === 'translate') return `T(${item.tx},${item.ty})`;
+      if (item.type === 'rotate') return `R(${item.deg}°)`;
+      if (item.type === 'scale') return `S(${item.sx},${item.sy})`;
+      if (item.type === 'reflect') return `Ref(${item.axis})`;
+      if (item.type === 'shear') return `Sh(${item.shx},${item.shy})`;
+      return 'I';
+    }
+
+    function computeChain(list, frac = 1) {
+      if (!list.length) return m3.id();
+      const total = list.length;
+      const pos = frac * total;
+      let M = m3.id();
+      for (let i = 0; i < total; i++) {
+        if (pos >= i + 1) {
+          M = m3.mul(itemToMatrix(list[i]), M);
+        } else if (pos > i) {
+          const t = pos - i;
+          const it = list[i];
+          let partial = m3.id();
+          if (it.type === 'translate') partial = m3.translate((it.tx||0)*t, (it.ty||0)*t);
+          else if (it.type === 'rotate') partial = m3.rotate((it.deg||0)*t);
+          else if (it.type === 'scale') partial = m3.scale(1 + ((it.sx??1)-1)*t, 1 + ((it.sy??1)-1)*t);
+          else if (it.type === 'shear') partial = m3.shear((it.shx||0)*t, (it.shy||0)*t);
+          else if (it.type === 'reflect') partial = t > 0.5 ? m3.reflect(it.axis) : m3.id();
+          M = m3.mul(partial, M);
+        }
+      }
+      return M;
+    }
+
+    function drawOrder() {
+      const { ctx, w, h } = fitCanvas(canvasOrder);
+      const { cx, cy, s } = draw2DGrid(ctx, w, h, camOrder);
+      const verts = SHAPES_2D.flag;
+      const showB = document.getElementById('compareModeToggle').checked;
+
+      const MA = computeChain(pipeline, orderProgress);
+      const rev = [...pipeline].reverse();
+      const MB = computeChain(rev, orderProgress);
+
+      draw2DShape(ctx, verts, cx, cy, s, '#64748b', 'rgba(100,116,139,0.08)', true, '');
+      if (showB) {
+        draw2DShape(ctx, verts.map(v => m3.apply(MB, v)), cx, cy, s, '#fbbf24', 'rgba(251,191,36,0.14)', false, 'B');
+      }
+      draw2DShape(ctx, verts.map(v => m3.apply(MA, v)), cx, cy, s, '#38bdf8', 'rgba(56,189,248,0.18)', false, 'A');
+
+      const activeIdx = Math.min(pipeline.length - 1, Math.floor(orderProgress * pipeline.length));
+      document.querySelectorAll('.pipeline-item').forEach((el, idx) => {
+        el.classList.toggle('active-step', orderProgress > 0 && idx === activeIdx);
+      });
+      document.getElementById('orderStageLabel').textContent =
+        orderProgress === 0 ? 'Initial' : orderProgress >= 1 ? 'Final' : `Stage ${activeIdx + 1}/${pipeline.length}`;
+
+      document.getElementById('orderMatA').innerHTML = renderMatrixHTML(computeChain(pipeline, 1), 3);
+      document.getElementById('orderMatBWrap').classList.toggle('hidden', !showB);
+      document.getElementById('orderMatB').innerHTML = renderMatrixHTML(computeChain(rev, 1), 3, 'amber');
+    }
+
+    function updateOrderUI() {
+      const listEl = document.getElementById('orderPipelineList');
+      listEl.innerHTML = pipeline.map((it, i) => {
+        let inputs = '';
+        if (it.type === 'translate') {
+          inputs = `tx <input type="number" step="0.5" value="${it.tx}" data-i="${i}" data-k="tx" style="width:52px"> ty <input type="number" step="0.5" value="${it.ty}" data-i="${i}" data-k="ty" style="width:52px">`;
+        } else if (it.type === 'rotate') {
+          inputs = `θ° <input type="number" step="15" value="${it.deg}" data-i="${i}" data-k="deg" style="width:60px">`;
+        } else if (it.type === 'scale') {
+          inputs = `sx <input type="number" step="0.2" value="${it.sx}" data-i="${i}" data-k="sx" style="width:52px"> sy <input type="number" step="0.2" value="${it.sy}" data-i="${i}" data-k="sy" style="width:52px">`;
+        } else if (it.type === 'reflect') {
+          inputs = `<select data-i="${i}" data-k="axis">
+            <option value="x" ${it.axis==='x'?'selected':''}>X-axis</option>
+            <option value="y" ${it.axis==='y'?'selected':''}>Y-axis</option>
+            <option value="origin" ${it.axis==='origin'?'selected':''}>Origin</option>
+            <option value="yx" ${it.axis==='yx'?'selected':''}>y = x</option>
+          </select>`;
+        } else if (it.type === 'shear') {
+          inputs = `shx <input type="number" step="0.2" value="${it.shx}" data-i="${i}" data-k="shx" style="width:52px"> shy <input type="number" step="0.2" value="${it.shy}" data-i="${i}" data-k="shy" style="width:52px">`;
+        }
+        return `
+          <div class="pipeline-item">
+            <div class="pipeline-item-head">
+              <span><span class="badge">${i+1}</span> <strong>${itemLabel(it)}</strong></span>
+              <div style="display:flex;gap:3px;">
+                <button class="btn btn-sm" onclick="moveOrder(${i},-1)">↑</button>
+                <button class="btn btn-sm" onclick="moveOrder(${i},1)">↓</button>
+                <button class="btn btn-sm btn-danger" onclick="delOrder(${i})">✕</button>
+              </div>
+            </div>
+            <div class="inline-row" style="margin-top:0;">${inputs}</div>
+          </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('input, select').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.dataset.i);
+          const k = e.target.dataset.k;
+          pipeline[idx][k] = k === 'axis' ? e.target.value : (parseFloat(e.target.value) || 0);
+          updateOrderChainText();
+          drawOrder();
+        });
+      });
+
+      updateOrderChainText();
+      drawOrder();
+    }
+
+    function updateOrderChainText() {
+      const names = pipeline.map(itemLabel);
+      const chain = globalConv === 'col'
+        ? `P' = ${[...names].reverse().join(' · ')} · P`
+        : `P' = P · ${names.join(' · ')}`;
+      document.getElementById('orderChainFormula').textContent = names.length ? chain : "P' = I · P";
+    }
+
+    window.moveOrder = (i, dir) => {
+      const j = i + dir;
+      if (j < 0 || j >= pipeline.length) return;
+      [pipeline[i], pipeline[j]] = [pipeline[j], pipeline[i]];
+      updateOrderUI();
+    };
+    window.delOrder = (i) => { pipeline.splice(i, 1); updateOrderUI(); };
+
+    document.getElementById('addOrderBtn').addEventListener('click', () => {
+      const t = document.getElementById('addOrderType').value;
+      if (t === 'translate') pipeline.push({ type: 'translate', tx: 2, ty: 1 });
+      else if (t === 'rotate') pipeline.push({ type: 'rotate', deg: 45 });
+      else if (t === 'scale') pipeline.push({ type: 'scale', sx: 1.5, sy: 1.5 });
+      else if (t === 'reflect') pipeline.push({ type: 'reflect', axis: 'x' });
+      else if (t === 'shear') pipeline.push({ type: 'shear', shx: 0.5, shy: 0 });
+      updateOrderUI();
+    });
+
+    document.getElementById('loadClassicDemoBtn').addEventListener('click', () => {
+      pipeline = [{ type: 'rotate', deg: 90 }, { type: 'translate', tx: 2, ty: 3 }];
+      document.getElementById('compareModeToggle').checked = true;
+      orderProgress = 1;
+      document.getElementById('orderScrubber').value = 100;
+      updateOrderUI();
+    });
+    document.getElementById('compareModeToggle').addEventListener('input', drawOrder);
+    document.getElementById('resetOrderViewBtn').addEventListener('click', () => { camOrder.ox = 0; camOrder.oy = 0; camOrder.scale = 38; drawOrder(); });
+
+    document.getElementById('orderScrubber').addEventListener('input', (e) => {
+      orderProgress = parseFloat(e.target.value) / 100;
+      drawOrder();
+    });
+    document.getElementById('orderStepBackBtn').addEventListener('click', () => {
+      orderProgress = Math.max(0, orderProgress - (1 / Math.max(1, pipeline.length)));
+      document.getElementById('orderScrubber').value = Math.round(orderProgress * 100);
+      drawOrder();
+    });
+    document.getElementById('orderStepFwdBtn').addEventListener('click', () => {
+      orderProgress = Math.min(1, orderProgress + (1 / Math.max(1, pipeline.length)));
+      document.getElementById('orderScrubber').value = Math.round(orderProgress * 100);
+      drawOrder();
+    });
+    document.getElementById('orderPlayBtn').addEventListener('click', () => {
+      if (orderPlaying) {
+        orderPlaying = false;
+        cancelAnimationFrame(orderAnimId);
+        document.getElementById('orderPlayBtn').textContent = '▶ Play';
+        return;
+      }
+      if (orderProgress >= 1) orderProgress = 0;
+      orderPlaying = true;
+      document.getElementById('orderPlayBtn').textContent = '⏸ Pause';
+      let last = performance.now();
+      function tick(now) {
+        if (!orderPlaying) return;
+        const dt = (now - last) / 1000;
+        last = now;
+        orderProgress = Math.min(1, orderProgress + dt * 0.35);
+        document.getElementById('orderScrubber').value = Math.round(orderProgress * 100);
+        drawOrder();
+        if (orderProgress < 1) orderAnimId = requestAnimationFrame(tick);
+        else {
+          orderPlaying = false;
+          document.getElementById('orderPlayBtn').textContent = '▶ Play';
+        }
+      }
+      orderAnimId = requestAnimationFrame(tick);
+    });
+
+    // =========================================================================
+    //  TAB 3: 3D SOFTWARE RENDERER (RIGHT-HANDED OPENGL SPACE)
+    // =========================================================================
+    const canvas3d = document.getElementById('canvas3d');
+    const cam3d = { yaw: -35, pitch: 24, dist: 9, proj: 'persp', solid: true };
+    let mode3d = 'std'; // 'std' or 'arb'
+    let drag3d = false, last3d = {x:0, y:0};
+
+    function project3D(p, w, h) {
+      const yr = cam3d.yaw * DEG2RAD, pr = cam3d.pitch * DEG2RAD;
+      const cy = Math.cos(yr), sy = Math.sin(yr);
+      const cp = Math.cos(pr), sp = Math.sin(pr);
+      // World to camera rotation
+      const x1 = p[0] * cy - p[2] * sy;
+      const z1 = p[0] * sy + p[2] * cy;
+      const y2 = p[1] * cp - z1 * sp;
+      const z2 = p[1] * sp + z1 * cp;
+      const zCam = z2 - cam3d.dist;
+      const fov = Math.min(w, h) * 0.85;
+      if (cam3d.proj === 'persp') {
+        const denom = Math.max(0.2, -zCam);
+        const f = fov / denom;
+        return { x: w/2 + x1*f, y: h/2 - y2*f, z: zCam };
+      } else {
+        const s = fov / cam3d.dist * 0.9;
+        return { x: w/2 + x1*s, y: h/2 - y2*s, z: zCam };
+      }
+    }
+
+    function compute3DStdMatrix() {
+      const tx = parseFloat(document.getElementById('tx3d').value)||0;
+      const ty = parseFloat(document.getElementById('ty3d').value)||0;
+      const tz = parseFloat(document.getElementById('tz3d').value)||0;
+      const sx = parseFloat(document.getElementById('sx3d').value)||0;
+      const sy = parseFloat(document.getElementById('sy3d').value)||0;
+      const sz = parseFloat(document.getElementById('sz3d').value)||0;
+      const rx = parseFloat(document.getElementById('rx3d').value)||0;
+      const ry = parseFloat(document.getElementById('ry3d').value)||0;
+      const rz = parseFloat(document.getElementById('rz3d').value)||0;
+      const order = document.getElementById('rotOrder3d').value;
+      const refl = document.getElementById('reflect3d').value;
+      const sxy = parseFloat(document.getElementById('sxy3d').value)||0;
+      const sxz = parseFloat(document.getElementById('sxz3d').value)||0;
+      const syx = parseFloat(document.getElementById('syx3d').value)||0;
+      const syz = parseFloat(document.getElementById('syz3d').value)||0;
+      const szx = parseFloat(document.getElementById('szx3d').value)||0;
+      const szy = parseFloat(document.getElementById('szy3d').value)||0;
+
+      let S = m4.scale(sx, sy, sz);
+      if (document.getElementById('use3dFixedScale').checked) {
+        const xf = parseFloat(document.getElementById('xf3d').value)||0;
+        const yf = parseFloat(document.getElementById('yf3d').value)||0;
+        const zf = parseFloat(document.getElementById('zf3d').value)||0;
+        S = m4.mul(m4.translate(xf, yf, zf), m4.mul(S, m4.translate(-xf, -yf, -zf)));
+      }
+      const Sh = m4.shear(sxy, sxz, syx, syz, szx, szy);
+      const Ref = m4.reflect(refl);
+      const Rx = m4.rotX(rx), Ry = m4.rotY(ry), Rz = m4.rotZ(rz);
+      let R = m4.id();
+      if (order === 'XYZ') R = m4.mul(Rz, m4.mul(Ry, Rx));
+      else if (order === 'ZYX') R = m4.mul(Rx, m4.mul(Ry, Rz));
+      else if (order === 'YXZ') R = m4.mul(Rz, m4.mul(Rx, Ry));
+      const T = m4.translate(tx, ty, tz);
+      return m4.mul(T, m4.mul(R, m4.mul(Ref, m4.mul(Sh, S))));
+    }
+
+    function compute3DArbitraryStep() {
+      const p1 = [
+        parseFloat(document.getElementById('p1x').value)||0,
+        parseFloat(document.getElementById('p1y').value)||0,
+        parseFloat(document.getElementById('p1z').value)||0
+      ];
+      const p2 = [
+        parseFloat(document.getElementById('p2x').value)||0,
+        parseFloat(document.getElementById('p2y').value)||0,
+        parseFloat(document.getElementById('p2z').value)||0
+      ];
+      const theta = parseFloat(document.getElementById('arbTheta').value)||0;
+      const step = parseInt(document.getElementById('arbStepScrubber').value);
+
+      const dx = p2[0]-p1[0], dy = p2[1]-p1[1], dz = p2[2]-p1[2];
+      const len = Math.hypot(dx, dy, dz) || 1;
+      const a = dx/len, b = dy/len, c = dz/len;
+      const d = Math.hypot(b, c);
+      const cosA = d > 1e-6 ? c/d : 1;
+      const sinA = d > 1e-6 ? b/d : 0;
+      const cosB = d;
+      const sinB = -a;
+
+      const T = m4.translate(-p1[0], -p1[1], -p1[2]);
+      const Tinv = m4.translate(p1[0], p1[1], p1[2]);
+      const Rx = [[1,0,0,0],[0,cosA,-sinA,0],[0,sinA,cosA,0],[0,0,0,1]];
+      const RxInv = [[1,0,0,0],[0,cosA,sinA,0],[0,-sinA,cosA,0],[0,0,0,1]];
+      const Ry = [[cosB,0,sinB,0],[0,1,0,0],[-sinB,0,cosB,0],[0,0,0,1]];
+      const RyInv = [[cosB,0,-sinB,0],[0,1,0,0],[sinB,0,cosB,0],[0,0,0,1]];
+      const Rz = m4.rotZ(theta);
+
+      const s0 = m4.id();
+      const s1 = T;
+      const s2 = m4.mul(Rx, s1);
+      const s3 = m4.mul(Ry, s2);
+      const s4 = m4.mul(Rz, s3);
+      const s5 = m4.mul(Tinv, m4.mul(RxInv, m4.mul(RyInv, s4)));
+
+      const steps = [
+        { title: 'Initial Position', mat: s0 },
+        { title: '1. Translate P1 → Origin [T]', mat: s1 },
+        { title: '2. Align to XZ plane [Rx(α)]', mat: s2 },
+        { title: '3. Align to +Z axis [Ry(β)]', mat: s3 },
+        { title: `4. Rotate θ=${theta}° around Z [Rz]`, mat: s4 },
+        { title: '5. Inverse Align & Translate Back', mat: s5 }
+      ];
+
+      document.getElementById('arbStepBadge').textContent = `Step ${step}/5`;
+      document.getElementById('arbStepTitle').textContent = steps[step].title;
+      document.getElementById('arbMathInfo').innerHTML =
+        `u = (${fmtFix(a)}, ${fmtFix(b)}, ${fmtFix(c)}) | d = ${fmtFix(d)}\n` +
+        `cos α = c/d = ${fmtFix(cosA)}, sin α = b/d = ${fmtFix(sinA)}\n` +
+        `cos β = d = ${fmtFix(cosB)}, sin β = -a = ${fmtFix(sinB)}`;
+      return { p1, p2, mat: steps[step].mat, label: steps[step].title };
+    }
+
+    function draw3DLine(ctx, a, b, w, h, color, width = 1.5, dash = []) {
+      const pa = project3D(a, w, h), pb = project3D(b, w, h);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw3D() {
+      const { ctx, w, h } = fitCanvas(canvas3d);
+      ctx.fillStyle = '#0b1220';
+      ctx.fillRect(0, 0, w, h);
+
+      // Optional Ground Grid (y = 0)
+      if (document.getElementById('grid3dToggle').checked) {
+        for (let i = -4; i <= 4; i++) {
+          draw3DLine(ctx, [i,0,-4], [i,0,4], w, h, 'rgba(51,65,85,0.45)', 1);
+          draw3DLine(ctx, [-4,0,i], [4,0,i], w, h, 'rgba(51,65,85,0.45)', 1);
+        }
+      }
+
+      // Color-coded Right-Handed Axes
+      draw3DLine(ctx, [-4,0,0], [4.5,0,0], w, h, '#f87171', 2);
+      draw3DLine(ctx, [0,-3,0], [0,4.5,0], w, h, '#4ade80', 2);
+      draw3DLine(ctx, [0,0,-4], [0,0,4.5], w, h, '#60a5fa', 2);
+
+      // Translucent Reflection Plane if active
+      if (mode3d === 'std') {
+        const refl = document.getElementById('reflect3d').value;
+        if (refl !== 'none') {
+          let pts = [];
+          if (refl === 'xy') pts = [[-3,-3,0],[3,-3,0],[3,3,0],[-3,3,0]];
+          else if (refl === 'xz') pts = [[-3,0,-3],[3,0,-3],[3,0,3],[-3,0,3]];
+          else if (refl === 'yz') pts = [[0,-3,-3],[0,3,-3],[0,3,3],[0,-3,3]];
+          const ppts = pts.map(p => project3D(p, w, h));
+          ctx.save();
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+          ctx.beginPath();
+          ppts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      const shape = SHAPES_3D[document.getElementById('shape3dSelect').value];
+      let M = m4.id();
+      let label = 'Composite M';
+      if (mode3d === 'std') {
+        M = compute3DStdMatrix();
+      } else {
+        const res = compute3DArbitraryStep();
+        M = res.mat; label = res.label;
+        draw3DLine(ctx, res.p1, res.p2, w, h, '#fbbf24', 2.5, [6,4]);
+        const pp1 = project3D(res.p1, w, h), pp2 = project3D(res.p2, w, h);
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(pp1.x, pp1.y, 4, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(pp2.x, pp2.y, 4, 0, Math.PI*2); ctx.fill();
+        ctx.font = '11px monospace';
+        ctx.fillText('P1', pp1.x + 6, pp1.y - 4);
+        ctx.fillText('P2', pp2.x + 6, pp2.y - 4);
+      }
+
+      const origV = shape.verts;
+      const transV = origV.map(v => m4.apply(M, v));
+
+      // Ghost wireframe
+      if (shape.faces.length) {
+        shape.faces.forEach(f => {
+          for (let i = 0; i < f.length; i++) {
+            draw3DLine(ctx, origV[f[i]], origV[f[(i+1)%f.length]], w, h, 'rgba(148,163,184,0.35)', 1, [4,4]);
+          }
+        });
+      }
+
+      // Render transformed shape
+      if (shape.edges) {
+        shape.edges.forEach(([a, b, col]) => draw3DLine(ctx, transV[a], transV[b], w, h, col, 3.5));
+      } else {
+        const facesToDraw = shape.faces.map((f, idx) => {
+          const pts = f.map(i => project3D(transV[i], w, h));
+          const avgZ = pts.reduce((s, p) => s + p.z, 0) / pts.length;
+          return { f, pts, avgZ, color: shape.colors[idx % shape.colors.length] };
+        }).sort((a, b) => a.avgZ - b.avgZ);
+
+        facesToDraw.forEach(({ pts, color }) => {
+          ctx.beginPath();
+          pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+          ctx.closePath();
+          if (cam3d.solid) {
+            ctx.fillStyle = color;
+            ctx.globalAlpha = 0.78;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = cam3d.solid ? 1.2 : 1.8;
+          ctx.stroke();
+        });
+      }
+
+      update3DInspector(M, origV, transV, label);
+    }
+
+    function update3DInspector(M, origV, transV, label) {
+      if (!M) {
+        M = mode3d === 'std' ? compute3DStdMatrix() : compute3DArbitraryStep().mat;
+        const shape = SHAPES_3D[document.getElementById('shape3dSelect').value];
+        origV = shape.verts;
+        transV = origV.map(v => m4.apply(M, v));
+        label = mode3d === 'std' ? 'Composite M' : document.getElementById('arbStepTitle').textContent;
+      }
+      document.getElementById('mat3dLabel').textContent = label;
+      document.getElementById('matrix3dBox').innerHTML = renderMatrixHTML(M, 4);
+      document.getElementById('vertex3dTable').innerHTML = origV.map((v, i) => `
+        <tr>
+          <td class="text-muted">V${i}</td>
+          <td>(${fmt(v[0])},${fmt(v[1])},${fmt(v[2])})</td>
+          <td class="text-accent">(${fmtFix(transV[i][0])},${fmtFix(transV[i][1])},${fmtFix(transV[i][2])})</td>
+        </tr>`).join('');
+    }
+
+    ['tx3d','ty3d','tz3d','sx3d','sy3d','sz3d','rx3d','ry3d','rz3d','arbTheta'].forEach(id => bindPair(id, id+'Num', draw3D));
+    ['shape3dSelect','grid3dToggle','rotOrder3d','reflect3d','use3dFixedScale','xf3d','yf3d','zf3d',
+     'sxy3d','sxz3d','syx3d','syz3d','szx3d','szy3d','p1x','p1y','p1z','p2x','p2y','p2z','arbStepScrubber']
+      .forEach(id => document.getElementById(id).addEventListener('input', draw3D));
+
+    document.getElementById('proj3dToggleBtn').addEventListener('click', (e) => {
+      cam3d.proj = cam3d.proj === 'persp' ? 'ortho' : 'persp';
+      e.target.textContent = cam3d.proj === 'persp' ? 'Perspective' : 'Orthographic';
+      draw3D();
+    });
+    document.getElementById('render3dToggleBtn').addEventListener('click', (e) => {
+      cam3d.solid = !cam3d.solid;
+      e.target.textContent = cam3d.solid ? 'Solid Shaded' : 'Wireframe';
+      draw3D();
+    });
+    document.getElementById('reset3dCamBtn').addEventListener('click', () => { cam3d.yaw = -35; cam3d.pitch = 24; cam3d.dist = 9; draw3D(); });
+    document.getElementById('reset3dTransformsBtn').addEventListener('click', () => {
+      ['tx3d','ty3d','tz3d','rx3d','ry3d','rz3d'].forEach(id => { document.getElementById(id).value=0; document.getElementById(id+'Num').value=0; });
+      ['sx3d','sy3d','sz3d'].forEach(id => { document.getElementById(id).value=1; document.getElementById(id+'Num').value=1; });
+      ['sxy3d','sxz3d','syx3d','syz3d','szx3d','szy3d'].forEach(id => document.getElementById(id).value=0);
+      document.getElementById('reflect3d').value = 'none';
+      document.getElementById('use3dFixedScale').checked = false;
+      draw3D();
+    });
+
+    document.getElementById('mode3dStdBtn').addEventListener('click', () => {
+      mode3d = 'std';
+      document.getElementById('mode3dStdBtn').classList.add('active');
+      document.getElementById('mode3dArbBtn').classList.remove('active');
+      document.getElementById('panel3dStd').classList.remove('hidden');
+      document.getElementById('panel3dArb').classList.add('hidden');
+      document.getElementById('arbAxisBar').classList.add('hidden');
+      draw3D();
+    });
+    document.getElementById('mode3dArbBtn').addEventListener('click', () => {
+      mode3d = 'arb';
+      document.getElementById('mode3dArbBtn').classList.add('active');
+      document.getElementById('mode3dStdBtn').classList.remove('active');
+      document.getElementById('panel3dArb').classList.remove('hidden');
+      document.getElementById('panel3dStd').classList.add('hidden');
+      document.getElementById('arbAxisBar').classList.remove('hidden');
+      draw3D();
+    });
+
+    canvas3d.addEventListener('pointerdown', (e) => { drag3d = true; last3d = {x: e.clientX, y: e.clientY}; });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag3d) return;
+      cam3d.yaw += (e.clientX - last3d.x) * 0.6;
+      cam3d.pitch = Math.max(-85, Math.min(85, cam3d.pitch + (e.clientY - last3d.y) * 0.6));
+      last3d = {x: e.clientX, y: e.clientY};
+      draw3D();
+    });
+    window.addEventListener('pointerup', () => drag3d = false);
+    canvas3d.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cam3d.dist = Math.max(3, Math.min(22, cam3d.dist * (e.deltaY < 0 ? 0.9 : 1.1)));
+      draw3D();
+    }, { passive: false });
+
+    // =========================================================================
+    //  TAB 4: PRACTICE PROBLEMS & FORMULA REFERENCE
+    // =========================================================================
+    const PROBLEMS = [
+      { id: 1, dim: '2d', title: 'Basic Translation', text: 'Translate P(2, 3) by (5, -2).',
+        compute: () => m3.apply(m3.translate(5, -2), [2, 3]),
+        steps: 'P\' = T(5,-2) · [2, 3, 1]ᵀ\n= [2+5, 3-2, 1]ᵀ = (7, 1)',
+        load: () => { switchTab('tab-2d'); document.getElementById('shape2dSelect').value='point'; document.getElementById('tx2d').value=5; document.getElementById('tx2dNum').value=5; document.getElementById('ty2d').value=-2; document.getElementById('ty2dNum').value=-2; draw2D(); } },
+      { id: 2, dim: '2d', title: 'Basic Scaling', text: 'Scale P(4, 6) by sx = 2, sy = 2.',
+        compute: () => m3.apply(m3.scale(2, 2), [4, 6]),
+        steps: 'P\' = S(2,2) · [4, 6, 1]ᵀ = (8, 12)',
+        load: () => { switchTab('tab-2d'); document.getElementById('sx2d').value=2; document.getElementById('sx2dNum').value=2; document.getElementById('sy2d').value=2; document.getElementById('sy2dNum').value=2; draw2D(); } },
+      { id: 3, dim: '2d', title: 'Rotation 90° CCW', text: 'Rotate P(3, 4) by 90° CCW about the origin.',
+        compute: () => m3.apply(m3.rotate(90), [3, 4]),
+        steps: 'x\' = x·cos90° - y·sin90° = -4\ny\' = x·sin90° + y·cos90° = 3',
+        load: () => { switchTab('tab-2d'); document.getElementById('rot2d').value=90; document.getElementById('rot2dNum').value=90; draw2D(); } },
+      { id: 4, dim: '2d', title: 'Reflection across X-axis', text: 'Reflect P(5, -3) across the X-axis.',
+        compute: () => m3.apply(m3.reflect('x'), [5, -3]),
+        steps: 'x\' = x = 5, y\' = -y = 3',
+        load: () => { switchTab('tab-2d'); document.getElementById('reflect2d').value='x'; draw2D(); } },
+      { id: 5, dim: '2d', title: 'Reflection across y = x', text: 'Reflect P(7, -1) across the line y = x.',
+        compute: () => m3.apply(m3.reflect('yx'), [7, -1]),
+        steps: 'Swaps coordinates: (x, y) → (y, x) = (-1, 7)',
+        load: () => { switchTab('tab-2d'); document.getElementById('reflect2d').value='yx'; draw2D(); } },
+      { id: 6, dim: '2d', title: '2D Shear', text: 'Shear P(1, 2) with shx = 2, shy = 1.',
+        compute: () => m3.apply(m3.shear(2, 1), [1, 2]),
+        steps: 'x\' = 1 + 2·2 = 5\ny\' = 2 + 1·1 = 3',
+        load: () => { switchTab('tab-2d'); document.getElementById('shx2d').value=2; document.getElementById('shx2dNum').value=2; document.getElementById('shy2d').value=1; document.getElementById('shy2dNum').value=1; draw2D(); } },
+      { id: 7, dim: '2d', title: 'Composite: T then R', text: 'Translate P(2, 3) by (4, 5), then rotate 90° CCW.',
+        compute: () => m3.apply(m3.mul(m3.rotate(90), m3.translate(4, 5)), [2, 3]),
+        steps: '1. Translate: (2+4, 3+5) = (6, 8)\n2. Rotate 90°: (-8, 6)',
+        load: () => { switchTab('tab-order'); pipeline=[{type:'translate',tx:4,ty:5},{type:'rotate',deg:90}]; updateOrderUI(); } },
+      { id: 8, dim: '2d', title: 'Rotate about Pivot', text: 'Rotate P(2, 5) about pivot (1, 1) by 90° CCW.',
+        compute: () => m3.apply(m3.mul(m3.translate(1,1), m3.mul(m3.rotate(90), m3.translate(-1,-1))), [2, 5]),
+        steps: '1. T(-1,-1): (1, 4)\n2. R(90°): (-4, 1)\n3. T(1,1): (-3, 2)',
+        load: () => { switchTab('tab-2d'); document.getElementById('useRotPivot').checked=true; document.getElementById('xr2d').value=1; document.getElementById('yr2d').value=1; document.getElementById('rot2d').value=90; document.getElementById('rot2dNum').value=90; draw2D(); } },
+      { id: 9, dim: '3d', title: '3D Translation', text: 'Translate P(1, 2, 3) by (4, -3, 2).',
+        compute: () => m4.apply(m4.translate(4, -3, 2), [1, 2, 3]),
+        steps: 'P\' = (1+4, 2-3, 3+2) = (5, -1, 5)',
+        load: () => { switchTab('tab-3d'); document.getElementById('tx3d').value=4; document.getElementById('ty3d').value=-3; document.getElementById('tz3d').value=2; draw3D(); } },
+      { id: 10, dim: '3d', title: '3D Rotate Z 90°', text: 'Rotate Q(3, 4, 5) about Z-axis by 90°.',
+        compute: () => m4.apply(m4.rotZ(90), [3, 4, 5]),
+        steps: 'x\' = -y = -4, y\' = x = 3, z\' = z = 5',
+        load: () => { switchTab('tab-3d'); document.getElementById('rz3d').value=90; document.getElementById('rz3dNum').value=90; draw3D(); } },
+      { id: 11, dim: '3d', title: '3D Reflect XY Plane', text: 'Reflect R(-1, 2, 3) across the XY plane.',
+        compute: () => m4.apply(m4.reflect('xy'), [-1, 2, 3]),
+        steps: 'Negates z: (-1, 2, -3)',
+        load: () => { switchTab('tab-3d'); document.getElementById('reflect3d').value='xy'; draw3D(); } },
+      { id: 12, dim: '3d', title: '3D Composite', text: 'P(2,3,4): translate (5,-3,2) → rotate Z 90° → scale (2, 0.5, 3).',
+        compute: () => m4.apply(m4.mul(m4.scale(2,0.5,3), m4.mul(m4.rotZ(90), m4.translate(5,-3,2))), [2,3,4]),
+        steps: '1. T: (7, 0, 6)\n2. Rz(90°): (0, 7, 6)\n3. S: (0, 3.5, 18)',
+        load: () => { switchTab('tab-3d'); draw3D(); } }
+    ];
+
+    function renderProblems(filter = 'all') {
+      const grid = document.getElementById('practiceGrid');
+      const list = filter === 'all' ? PROBLEMS : PROBLEMS.filter(p => p.dim === filter);
+      grid.innerHTML = list.map(p => {
+        const inputs = p.dim === '2d'
+          ? `x': <input type="number" step="0.1" id="ans-x-${p.id}" style="width:62px"> y': <input type="number" step="0.1" id="ans-y-${p.id}" style="width:62px">`
+          : `x': <input type="number" step="0.1" id="ans-x-${p.id}" style="width:54px"> y': <input type="number" step="0.1" id="ans-y-${p.id}" style="width:54px"> z': <input type="number" step="0.1" id="ans-z-${p.id}" style="width:54px">`;
+        return `
+          <div class="problem-card" id="pcard-${p.id}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge ${p.dim==='3d'?'amber':''}">${p.dim.toUpperCase()} #${p.id}</span>
+              <button class="btn btn-sm" onclick="openProblem(${p.id})">Open in Visualizer</button>
+            </div>
+            <div style="font-weight:700;">${p.title}</div>
+            <div class="text-muted" style="font-size:12px;">${p.text}</div>
+            <div class="inline-row">${inputs}</div>
+            <div style="display:flex;gap:6px;margin-top:4px;align-items:center;">
+              <button class="btn btn-sm btn-primary" onclick="checkProblem(${p.id})">Check Answer</button>
+              <button class="btn btn-sm" onclick="toggleDeriv(${p.id})">Derivation</button>
+              <span id="pstatus-${p.id}" class="mono" style="font-size:11px;"></span>
+            </div>
+            <div class="derivation-box" id="pderiv-${p.id}">${p.steps}</div>
+          </div>`;
+      }).join('');
+    }
+
+    window.checkProblem = (id) => {
+      const p = PROBLEMS.find(x => x.id === id);
+      const ans = p.compute();
+      const ux = parseFloat(document.getElementById(`ans-x-${id}`).value);
+      const uy = parseFloat(document.getElementById(`ans-y-${id}`).value);
+      const uz = p.dim === '3d' ? parseFloat(document.getElementById(`ans-z-${id}`).value) : 0;
+      const ok = !isNaN(ux) && !isNaN(uy) && Math.abs(ux - ans[0]) <= 0.05 && Math.abs(uy - ans[1]) <= 0.05 && (p.dim === '2d' || (!isNaN(uz) && Math.abs(uz - ans[2]) <= 0.05));
+      const card = document.getElementById(`pcard-${id}`);
+      const st = document.getElementById(`pstatus-${id}`);
+      card.classList.toggle('correct', ok);
+      card.classList.toggle('incorrect', !ok);
+      st.textContent = ok ? '✓ Correct!' : `✗ Expected (${ans.map(fmtFix).join(', ')})`;
+      st.className = ok ? 'mono text-green' : 'mono text-red';
+    };
+
+    window.toggleDeriv = (id) => document.getElementById(`pderiv-${id}`).classList.toggle('open');
+    window.openProblem = (id) => { PROBLEMS.find(x => x.id === id).load(); };
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('btn-primary','active'));
+        btn.classList.add('btn-primary','active');
+        renderProblems(btn.dataset.filter);
+      });
+    });
+
+    function renderFormulaRef() {
+      const refs = [
+        { label: '2D Translation', m: [['1','0','tx'],['0','1','ty'],['0','0','1']], s: 3 },
+        { label: '2D Scaling', m: [['sx','0','0'],['0','sy','0'],['0','0','1']], s: 3 },
+        { label: '2D Rotation (CCW)', m: [['cosθ','-sinθ','0'],['sinθ','cosθ','0'],['0','0','1']], s: 3 },
+        { label: '2D Shear', m: [['1','shx','0'],['shy','1','0'],['0','0','1']], s: 3 },
+        { label: '3D Translation', m: [['1','0','0','tx'],['0','1','0','ty'],['0','0','1','tz'],['0','0','0','1']], s: 4 },
+        { label: '3D Scaling', m: [['sx','0','0','0'],['0','sy','0','0'],['0','0','sz','0'],['0','0','0','1']], s: 4 },
+        { label: '3D Rotate Z', m: [['cosθ','-sinθ','0','0'],['sinθ','cosθ','0','0'],['0','0','1','0'],['0','0','0','1']], s: 4 },
+        { label: '3D Reflect XY', m: [['1','0','0','0'],['0','1','0','0'],['0','0','-1','0'],['0','0','0','1']], s: 4 }
+      ];
+      document.getElementById('formulaRefGrid').innerHTML = refs.map(r => `
+        <div class="ref-item">
+          <div class="ref-label">${r.label}</div>
+          ${renderMatrixHTMLRaw(r.m, r.s)}
+        </div>`).join('');
+    }
+
+    // =========================================================================
+    //  INITIALIZE
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      if (activeTab === 'tab-2d') draw2D();
+      if (activeTab === 'tab-order') drawOrder();
+      if (activeTab === 'tab-3d') draw3D();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      draw2D();
+      updateOrderUI();
+      renderProblems('all');
+      renderFormulaRef();
+    });
+  </script>
+</body>
+</html>
